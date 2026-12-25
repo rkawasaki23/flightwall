@@ -1,0 +1,302 @@
+/* FlightWall v3 — TV wall styles.
+ * The stage is a fixed 1920x1080 canvas, scaled by v3-wall.js to the screen,
+ * so every pixel value here is a TV pixel. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+#stage {
+	position: absolute; left: 0; top: 0;
+	width: 1920px; height: 1080px;
+	transform-origin: 0 0;
+	overflow: hidden;
+}
+
+/* ---- Themes ---- */
+body.day #stage { background: linear-gradient(180deg, #7fb2df 0%, #b4d3ec 55%, #eef3f5 100%); color: #14213d; }
+body.night #stage { background: linear-gradient(180deg, #05080f 0%, #0a1020 65%, #111a30 100%); color: #c9cfdf; }
+
+.stars { position: absolute; inset: 0; pointer-events: none; display: none; }
+.stars i { position: absolute; border-radius: 50%; background: #8a93ab; }
+body.night .stars { display: block; }
+
+.wall {
+	position: relative;
+	width: 100%; height: 100%;
+	padding: 64px 72px;
+	display: flex; flex-direction: column; justify-content: space-between;
+}
+
+.sg { font-family: "Space Grotesk", "Inter", sans-serif; }
+
+/* ---- Row 1 ---- */
+.row1 { display: flex; justify-content: space-between; align-items: center; position: relative; }
+.row1__left { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 600; }
+.row1__icon { width: 30px; height: 30px; transform: rotate(45deg); }
+.row1__right { font-size: 26px; font-weight: 500; opacity: .85; }
+
+/* ---- Row 2: hero ---- */
+.hero { display: flex; align-items: center; gap: 56px; }
+.logo-tile {
+	flex: none; overflow: hidden;
+	background: #fff;
+	display: flex; align-items: center; justify-content: center;
+}
+.logo-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+/* "Darker" than day's white, but light enough that navy logos (United,
+ * Delta) stay readable on a dark wall. */
+body.night .logo-tile { background: #b7bfcf; }
+body.night .logo-tile img { filter: brightness(.88); }
+
+.hero__logo { width: 220px; height: 220px; border-radius: 48px; }
+.hero__col { display: flex; flex-direction: column; gap: 18px; min-width: 0; flex: 1; }
+.hero__flight { font-size: 44px; font-weight: 600; }
+.hero__cities {
+	font-family: "Space Grotesk", "Inter", sans-serif;
+	font-size: 132px; font-weight: 700; line-height: 1; letter-spacing: -.02em;
+	white-space: nowrap;
+}
+.hero__cities.shrink { font-size: 112px; }
+body.night .hero__cities, body.night .hero__flight { color: #dfe3ee; }
+
+.chips { display: flex; gap: 14px; flex-wrap: nowrap; }
+.chip {
+	font-size: 28px; font-weight: 500;
+	padding: 12px 26px; border-radius: 999px;
+	background: rgba(255,255,255,.55);
+	white-space: nowrap;
+}
+body.night .chip { background: rgba(255,255,255,.06); }
+
+/* One person airborne: the hero steps down a size to make room. */
+body.air-one .hero__logo { width: 200px; height: 200px; border-radius: 44px; }
+body.air-one .hero__col { gap: 16px; }
+body.air-one .hero__flight { font-size: 40px; }
+body.air-one .hero__cities { font-size: 120px; }
+body.air-one .hero__cities.shrink { font-size: 104px; }
+
+/* Empty sky */
+.hero.empty .hero__logo { display: none; }
+
+/* ---- Row 3: also nearby ---- */
+.nearby { display: flex; align-items: center; gap: 20px; min-height: 60px; }
+.nearby__label { font-size: 24px; font-weight: 600; opacity: .8; white-space: nowrap; }
+.nearby__pills { display: flex; gap: 16px; min-width: 0; }
+.pill {
+	display: flex; align-items: center; gap: 14px;
+	padding: 10px 20px 10px 10px; border-radius: 999px;
+	background: rgba(255,255,255,.55);
+	font-size: 22px; font-weight: 500; white-space: nowrap;
+}
+.pill .logo-tile { width: 40px; height: 40px; border-radius: 12px; }
+body.night .pill { background: rgba(255,255,255,.06); }
+.nearby.empty { visibility: hidden; }
+
+/* ---- Row 4: strip ---- */
+.strip { display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 1fr; gap: 24px; }
+body.air-both .strip { grid-template-columns: 1.55fr 1.55fr 1fr; }
+
+.panel {
+	background: rgba(255,255,255,.8);
+	border-radius: 32px;
+	padding: 28px 32px;
+	min-width: 0;
+}
+body.night .panel { background: #0f1628; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+body.air-one .panel { padding: 28px; }
+
+/* Clock/weather share one card only when both are airborne. */
+.combo { display: none; }
+body.air-both .clock, body.air-both .weather { display: none; }
+body.air-both .combo { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+/* Person card, closed */
+.person { display: flex; flex-direction: column; gap: 12px; }
+.person__head { display: flex; align-items: center; gap: 14px; }
+.person__head .logo-tile { width: 48px; height: 48px; border-radius: 14px; }
+.person__name { font-size: 24px; font-weight: 700; flex: 1; }
+.badge {
+	font-size: 20px; font-weight: 600;
+	padding: 6px 16px; border-radius: 999px; white-space: nowrap;
+	background: #e6eaf0; color: #3d4a63;
+}
+.badge.ontime { background: #d8f0df; color: #17603a; }
+.badge.late   { background: #fbe3d4; color: #9a3d12; }
+.badge.nodata { background: #ece4f6; color: #5a3d8a; }
+.badge.landed { background: #d8f0df; color: #17603a; }
+body.night .badge         { background: #1c2438; color: #a7b0c6; }
+body.night .badge.ontime  { background: #15301f; color: #7fcf98; }
+body.night .badge.landed  { background: #15301f; color: #7fcf98; }
+body.night .badge.late    { background: #3a2316; color: #f0a878; }
+body.night .badge.nodata  { background: #2a2140; color: #c3a8ef; }
+
+.person__route { font-family: "Space Grotesk", "Inter", sans-serif; font-size: 34px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.air-one .person:not(.open) .person__route { font-size: 30px; }
+body.night .person__route { color: #dfe3ee; }
+.person__line { font-size: 22px; opacity: .8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Person card, open (airborne) */
+.person.open { flex-direction: row; gap: 28px; background: rgba(255,255,255,.86); }
+.person.open[data-slot="0"] { --ring: #2f6fd0; --badge-bg: #dbe8fb; --badge-fg: #1f4f9a; }
+.person.open[data-slot="1"] { --ring: #13706e; --badge-bg: #d6efec; --badge-fg: #13706e; }
+.person.open { box-shadow: 0 0 0 3px var(--ring); }
+body.night .person.open { background: #0f1628; box-shadow: 0 0 0 3px var(--ring), inset 0 0 0 1px rgba(255,255,255,.06); }
+body.night .person.open[data-slot="0"] { --badge-bg: #16284a; --badge-fg: #8fb6f2; }
+body.night .person.open[data-slot="1"] { --badge-bg: #0f2e2d; --badge-fg: #6fcfc9; }
+
+.open__left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.person.open .badge.air, body.night .person.open .badge.air { background: var(--badge-bg); color: var(--badge-fg); }
+.open__route { font-size: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.night .open__route { color: #dfe3ee; }
+.open__line { font-size: 20px; color: #3d4a63; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.night .open__line { color: #a7b0c6; }
+.open__spacer { flex: 1; }
+.progress { height: 10px; border-radius: 999px; background: #dfe6ef; overflow: hidden; }
+body.night .progress { background: #1f2940; }
+.progress > i { display: block; height: 100%; border-radius: 999px; background: var(--ring); }
+.open__left2 { font-size: 20px; font-weight: 600; color: var(--ring); }
+body.night .open__left2 { color: var(--badge-fg); }
+
+.map { flex: none; width: 330px; height: 220px; border-radius: 20px; overflow: hidden; background: #e8eff7; }
+.map > svg { display: block; width: 100%; height: 100%; }
+body.night .map { background: #141d33; }
+
+body.air-both .person.open { padding: 26px 28px; gap: 24px; }
+body.air-both .map { width: 260px; height: 190px; }
+
+/* Clock */
+.clock { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.clock__time { font-family: "Space Grotesk", "Inter", sans-serif; font-weight: 700; line-height: 1; white-space: nowrap; }
+.clock__hm { font-size: 96px; }
+.clock__ampm { font-size: 30px; font-weight: 600; margin-left: 10px; }
+.clock__date { font-size: 24px; }
+body.air-one .clock__hm, body.air-both .clock__hm { font-size: 80px; }
+body.air-one .clock__ampm, body.air-both .clock__ampm { font-size: 28px; }
+body.night .clock__hm { color: #dfe3ee; }
+
+/* Weather */
+.weather { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.wx__row { display: flex; align-items: center; gap: 16px; }
+.wx__icon { display: inline-flex; width: 84px; height: 84px; flex: none; }
+.wx__icon svg { width: 100%; height: 100%; }
+.wx__temp { font-family: "Space Grotesk", "Inter", sans-serif; font-size: 80px; font-weight: 700; line-height: 1; }
+.wx__sky { font-size: 22px; }
+.wx__hilo { font-size: 20px; opacity: .8; }
+body.air-one .weather .wx__icon { width: 64px; height: 64px; }
+body.air-one .weather .wx__temp { font-size: 72px; }
+body.night .wx__temp { color: #dfe3ee; }
+
+/* Combo card (both airborne) */
+.combo__rule { height: 2px; background: #dfe6ef; }
+body.night .combo__rule { background: #1f2940; }
+.combo__wx { display: flex; align-items: center; gap: 14px; }
+.combo__wx .wx__icon { width: 52px; height: 52px; }
+.combo__wx .wx__temp { font-size: 56px; }
+.combo__text .wx__sky, .combo__text .wx__hilo { font-size: 20px; }
+
+/* adsb.fi terms: credit with a link */
+.credit { position: absolute; right: 18px; bottom: 10px; font-size: 13px; opacity: .45; }
+.credit a { color: inherit; }
+
+/* ---- Santa tracker (Dec 24, js/v3-wall.js) ---- */
+.row1__gift { width: 30px; height: 30px; display: none; }
+body.santa .row1__icon { display: none; }
+body.santa .row1__gift { display: block; }
+.santa-credit { display: none; }
+body.santa .santa-credit { display: inline; }
+
+body.santa .hero { display: none; }
+.santa { display: flex; align-items: center; gap: 56px; }
+.santa[hidden] { display: none; }
+.santa__map { flex: none; width: 600px; height: 330px; border-radius: 40px; overflow: hidden; background: #e8eff7; }
+.santa__map svg { display: block; width: 100%; height: 100%; }
+body.night .santa__map { background: #141d33; }
+
+.santa__col { display: flex; flex-direction: column; gap: 16px; min-width: 0; flex: 1; }
+.santa__head { display: flex; align-items: center; gap: 28px; }
+.sleigh { flex: none; width: 220px; height: 110px; }
+.santa__id { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.santa__name { font-size: 44px; font-weight: 600; }
+body.night .santa__name { color: #a7b0c6; }
+.santa__call { font-size: 24px; font-weight: 500; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.santa__city {
+	font-family: "Space Grotesk", "Inter", sans-serif;
+	font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -.02em;
+	white-space: nowrap; overflow: hidden;
+}
+body.night .santa__city { color: #dfe3ee; }
+.santa__chips { margin-top: 8px; gap: 14px; flex-wrap: wrap; }
+
+/* Sleigh colors, day / night (card 3) */
+.sl-lines  { stroke: #8aa0bd; }
+.sl-sack   { fill: #8a5a2b; }
+.sl-tie    { stroke: #6b4320; }
+.sl-gift1  { fill: #2f8f5b; }
+.sl-gift2  { fill: #2f6fd0; }
+.sl-ribbon { stroke: #f2d27a; }
+.sl-body   { fill: #c8102e; }
+.sl-gold   { stroke: #e0a526; }
+body.night .sl-lines  { stroke: #3a4766; }
+body.night .sl-sack   { fill: #6a4a2c; }
+body.night .sl-tie    { stroke: #4e3520; }
+body.night .sl-gift1  { fill: #2a6b49; }
+body.night .sl-gift2  { fill: #2f5596; }
+body.night .sl-ribbon { stroke: #c9ad62; }
+body.night .sl-body   { fill: #9e2a3c; }
+body.night .sl-gold   { stroke: #b8903e; }
+
+/* ---- v3 additions: icons, extras, real map, METAR strip ---- */
+.logo-tile { position: relative; }
+.tile-icon { display: none; position: absolute; inset: 14%; color: #14213d; }
+.tile-icon svg { width: 100%; height: 100%; display: block; }
+.logo-tile.icon img { display: none; }
+.logo-tile.icon .tile-icon, .pill .logo-tile .tile-icon { display: block; }
+.pill .logo-tile .tile-icon { inset: 10%; }
+body.night .tile-icon { color: #1c2438; }
+
+/* Rare type: gold frame. Highlighted airline: soft glow. */
+.logo-tile.rare { box-shadow: 0 0 0 5px #e0a526; }
+.pill.rare { box-shadow: inset 0 0 0 3px #e0a526; }
+.logo-tile.glow { box-shadow: 0 0 34px 6px rgba(120, 190, 255, .75); }
+.logo-tile.rare.glow { box-shadow: 0 0 0 5px #e0a526, 0 0 34px 6px rgba(120, 190, 255, .75); }
+.pill.glow { box-shadow: 0 0 22px 2px rgba(120, 190, 255, .7); }
+
+.alert-banner {
+	position: absolute; left: -24px; right: -24px; top: -14px; bottom: -14px;
+	display: flex; align-items: center; padding: 0 28px; border-radius: 22px;
+	background: #c8102e; color: #fff; font-size: 30px; font-weight: 700;
+}
+.alert-banner[hidden] { display: none; }
+
+.tally { margin-left: auto; font-size: 22px; font-weight: 500; opacity: .7; white-space: nowrap; }
+
+/* One person: the card takes both people's room, so its map can be wider. */
+body.people-1 .person.open .map { width: 560px; }
+
+/* Leaflet mini map inside the open card */
+.map .lmap { width: 100%; height: 100%; background: inherit; }
+.map .leaflet-container { font-family: "Inter", sans-serif; background: #e8eff7; }
+body.night .map .leaflet-container { background: #141d33; }
+body.night .map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.6); }
+.map .leaflet-control-attribution { font-size: 10px; padding: 0 4px; background: rgba(255,255,255,.65); }
+body.night .map .leaflet-control-attribution { background: rgba(15,22,40,.7); color: #8a96b3; }
+body.night .map .leaflet-control-attribution a { color: #a7b0c6; }
+.lmap__lab span {
+	position: absolute; white-space: nowrap; font-size: 18px; font-weight: 700; color: #14213d;
+	text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+}
+body.night .lmap__lab span { color: #dfe3ee; text-shadow: 0 0 3px #0f1628, 0 0 3px #0f1628, 0 0 3px #0f1628; }
+.lmap__plane { background: none; border: 0; }
+
+/* METAR strip */
+.metar { display: flex; align-items: center; gap: 14px; margin-top: -40px; font-size: 20px; white-space: nowrap; min-width: 0; }
+.metar[hidden] { display: none; }
+.metar__dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #8aa0bd; }
+.metar__dot.vfr { background: #2e9e4f; }
+.metar__dot.mvfr { background: #2f6fd0; }
+.metar__dot.ifr { background: #c8102e; }
+.metar__dot.lifr { background: #b03ab0; }
+.metar__cat { font-weight: 700; }
+.metar__raw { font-family: ui-monospace, "DejaVu Sans Mono", monospace; opacity: .85; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.metar__wind { font-weight: 600; }

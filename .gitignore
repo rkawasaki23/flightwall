@@ -1,0 +1,15 @@
+# Installed libraries (npm install brings them back)
+node_modules/
+# Downloaded databases, caches and saved state
+data/
+# Logs
+*.log
+logs/
+# Secrets
+.env
+# Your personal settings (calendar links, passcode, home location).
+# Copy config.example.js to config.js and fill that in.
+config.js
+
+# Your own fallback logo (see README, "Airline logos")
+public/logos/default_airline_logo.png

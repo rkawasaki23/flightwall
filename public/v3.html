@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>FlightWall</title>
+	<!-- Fonts: Inter 400-700 body, Space Grotesk 500/700 headings and numbers. -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+	<!-- Leaflet, for the flight cards' OpenStreetMap mini map. -->
+	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+	<link rel="stylesheet" href="css/v3.css">
+</head>
+<body class="day">
+
+<!-- The wall is designed at exactly 1920x1080 and scaled to fit the screen. -->
+<div id="stage">
+	<div class="stars" aria-hidden="true">
+		<i style="left:212px;top:118px;width:3px;height:3px;opacity:.5"></i>
+		<i style="left:688px;top:64px;width:2px;height:2px;opacity:.4"></i>
+		<i style="left:1046px;top:152px;width:3px;height:3px;opacity:.35"></i>
+		<i style="left:1384px;top:92px;width:2px;height:2px;opacity:.45"></i>
+		<i style="left:1662px;top:206px;width:3px;height:3px;opacity:.4"></i>
+		<i style="left:1818px;top:46px;width:2px;height:2px;opacity:.5"></i>
+	</div>
+
+	<main class="wall">
+		<!-- ROW 1 -->
+		<header class="row1">
+			<div class="row1__left">
+				<svg class="row1__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+				<svg class="row1__gift" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 8h18v4H3zM4 12h16v9H4z" opacity=".9"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 8v13M12 8C10.5 5 7 4.5 7 6.5S10 8 12 8zM12 8c1.5-3 5-3.5 5-1.5S14 8 12 8z"/></svg>
+				<span id="r1Title">Flying over the house now</span>
+			</div>
+			<div class="row1__right" id="r1Detail"></div>
+			<!-- Squawk 7500/7600/7700 in range: covers row 1 until it clears. -->
+			<div class="alert-banner" id="alertBanner" role="alert" hidden></div>
+		</header>
+
+		<!-- ROW 2: hero -->
+		<section class="hero">
+			<div class="logo-tile hero__logo"><img id="heroLogo" alt=""><span class="tile-icon" id="heroIcon"></span></div>
+			<div class="hero__col">
+				<div class="hero__flight" id="heroFlight"></div>
+				<div class="hero__cities" id="heroCities"></div>
+				<div class="chips" id="heroChips"></div>
+			</div>
+		</section>
+
+		<!-- ROW 2, Dec 24 only: Santa holds the top (js/v3-wall.js, Santa section) -->
+		<section class="santa" id="santa" hidden>
+			<div class="santa__map" id="santaMap"></div>
+			<div class="santa__col">
+				<div class="santa__head">
+					<svg class="sleigh" viewBox="0 0 260 130" width="220" height="110" role="img" aria-label="Santa's sleigh">
+						<g class="sl-lines" stroke-width="3" stroke-linecap="round"><path d="M6 66 H30"/><path d="M14 80 H36"/><path d="M4 94 H28"/></g>
+						<path class="sl-sack" d="M112 70 C104 52 110 30 130 28 C152 26 160 48 154 70 Z"/>
+						<path class="sl-tie" d="M126 30 C124 22 132 18 136 24" fill="none" stroke-width="3" stroke-linecap="round"/>
+						<rect class="sl-gift1" x="152" y="54" width="22" height="18" rx="2"/><path class="sl-ribbon" d="M163 54 V72 M152 63 H174" stroke-width="2.5"/>
+						<rect class="sl-gift2" x="174" y="60" width="16" height="12" rx="2"/><path class="sl-ribbon" d="M182 60 V72" stroke-width="2.5"/>
+						<path class="sl-body" d="M58 96 L198 96 C214 96 222 86 222 72 C222 64 216 60 210 64 L204 72 L102 72 L98 44 C96 32 86 26 76 30 C66 34 66 46 76 48 C82 49 86 46 86 42 L88 60 C70 62 54 74 54 86 Z"/>
+						<path class="sl-gold" d="M66 86 H200" stroke-width="3" stroke-linecap="round"/>
+						<path class="sl-gold" d="M74 96 V110 M182 96 V110" stroke-width="4" stroke-linecap="round"/>
+						<path class="sl-gold" d="M44 110 H206 C230 110 240 96 232 84" fill="none" stroke-width="5" stroke-linecap="round"/>
+					</svg>
+					<div class="santa__id">
+						<div class="santa__name">Santa 1</div>
+						<div class="santa__call" id="santaCall"></div>
+					</div>
+				</div>
+				<div class="santa__city" id="santaCity"></div>
+				<div class="chips santa__chips" id="santaChips"></div>
+			</div>
+		</section>
+
+		<!-- ROW 3 -->
+		<section class="nearby">
+			<span class="nearby__label" id="nearbyLabel">Also nearby</span>
+			<div class="nearby__pills" id="nearbyPills"></div>
+			<span class="tally" id="tally"></span>
+		</section>
+
+		<!-- ROW 4: strip -->
+		<section class="strip" id="strip">
+			<!-- Person cards (0-2, from config.js people) are added here by v3-wall.js. -->
+			<article class="panel clock" id="card-clock">
+				<div class="clock__time"><span class="clock__hm" id="clockHM"></span><span class="clock__ampm" id="clockAP"></span></div>
+				<div class="clock__date" id="clockDate"></div>
+			</article>
+			<article class="panel weather" id="card-wx">
+				<div class="wx__row">
+					<span class="wx__icon" id="wxIcon"></span>
+					<span class="wx__temp" id="wxTemp">--°</span>
+				</div>
+				<div class="wx__sky" id="wxSky"></div>
+				<div class="wx__hilo" id="wxHiLo"></div>
+			</article>
+			<article class="panel combo" id="card-combo">
+				<div class="clock__time"><span class="clock__hm" id="comboHM"></span><span class="clock__ampm" id="comboAP"></span></div>
+				<div class="combo__rule"></div>
+				<div class="combo__wx">
+					<span class="wx__icon" id="comboIcon"></span>
+					<span class="wx__temp" id="comboTemp">--°</span>
+					<div class="combo__text">
+						<div class="wx__sky" id="comboSky"></div>
+						<div class="wx__hilo" id="comboHiLo"></div>
+					</div>
+				</div>
+			</article>
+		</section>
+
+		<!-- METAR strip, under the weather card -->
+		<section class="metar" id="metarStrip" hidden>
+			<span class="metar__dot" id="metarCat"></span><span class="metar__cat" id="metarCatText"></span>
+			<span class="metar__raw" id="metarRaw"></span>
+			<span class="metar__wind" id="metarWind"></span>
+		</section>
+	</main>
+
+	<!-- adsb.fi's open-data terms require a credit with a link. -->
+	<div class="credit">Live data: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> · <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · routes <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a> · weather NOAA aviationweather.gov · map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><span class="santa-credit"> · Santa route Google Santa Tracker · map Natural Earth</span></div>
+</div>
+
+<script src="js/v3-wall.js"></script>
+</body>
+</html>

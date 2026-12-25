@@ -1,0 +1,18 @@
+{
+  "name": "flightwall",
+  "version": "1.0.0",
+  "description": "A TV wall that shows the planes flying over your home and your family's flights from their calendars. Free data only. Runs on a Raspberry Pi.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/sightings.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "node-ical": "^0.20.1"
+  }
+}
